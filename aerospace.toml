@@ -26,11 +26,21 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 # Desactivar que macOS oculte apps automáticamente
 automatically-unhide-macos-hidden-apps = false
 
+# ------------------------------------------------------------------------------
+# STARTUP APPS [BORDERS SKETCHYBAR]
+# ------------------------------------------------------------------------------
+
 # JankyBorders: Iniciar bordes de colores
 # Colores: Activo (Naranja), Inactivo (Gris Oscuro)
 after-startup-command = [
-    'exec-and-forget /opt/homebrew/bin/borders active_color=0xfffe8019 inactive_color=0xff504945 width=5.0 style=round'
+    'exec-and-forget /opt/homebrew/bin/borders active_color=0xfffe8019 inactive_color=0xff504945 width=5.0 style=round',
 ]
+
+# Update: SketchyBar is not used anymore
+#    'exec-and-forget bash -c "killall sketchybar; /opt/homebrew/bin/sketchybar"'
+#exec-on-workspace-change = ['/bin/bash', '-c',
+#    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE PREV_WORKSPACE=$AEROSPACE_PREV_WORKSPACE'
+#]
 
 # ------------------------------------------------------------------------------
 # SECCIONES ESPECÍFICAS [TABLAS]
@@ -42,7 +52,7 @@ after-startup-command = [
     inner.vertical =   8
     outer.left =       8
     outer.bottom =     8
-    outer.top =        8
+    outer.top =       8
     outer.right =      8
 
 # Mapeo de teclas - MODO PRINCIPAL
@@ -84,6 +94,7 @@ after-startup-command = [
     alt-7 = 'workspace 7'
     alt-8 = 'workspace 8'
     alt-9 = 'workspace 9'
+    alt-0 = 'workspace 0'
 
     # Mover ventana a Workspace
     alt-shift-1 = 'move-node-to-workspace 1'
@@ -95,6 +106,7 @@ after-startup-command = [
     alt-shift-7 = 'move-node-to-workspace 7'
     alt-shift-8 = 'move-node-to-workspace 8'
     alt-shift-9 = 'move-node-to-workspace 9'
+    alt-shift-0 = 'move-node-to-workspace 0'
 
     # Volver al workspace anterior
     alt-tab = 'workspace-back-and-forth'
@@ -114,3 +126,47 @@ after-startup-command = [
     alt-shift-j = ['join-with down', 'mode main']
     alt-shift-k = ['join-with up', 'mode main']
     alt-shift-l = ['join-with right', 'mode main']
+
+
+# ------------------------------------------------------------------------------
+# ASIGNACIÓN AUTOMÁTICA DE VENTANAS (Reglas por Workspace)
+# ------------------------------------------------------------------------------
+
+# 1. Space Principal (Cursor, OBS, Capcut)
+[[on-window-detected]]
+if.app-name-regex-substring = 'Cursor|OBS|CapCut'
+run = 'move-node-to-workspace 1'
+
+# 2. Space de Navegadores
+[[on-window-detected]]
+if.app-name-regex-substring = 'Google Chrome|Safari|Brave'
+run = 'move-node-to-workspace 2'
+
+# 3. Space Random / Utilidades
+[[on-window-detected]]
+if.app-name-regex-substring = 'DBeaver|Notes|Notas'
+run = 'move-node-to-workspace 3'
+
+# 4. Space de Finder
+[[on-window-detected]]
+if.app-name-regex-substring = 'Finder'
+run = 'move-node-to-workspace 4'
+
+# 5. Space de Música
+[[on-window-detected]]
+if.app-name-regex-substring = 'Spotify'
+run = 'move-node-to-workspace 5'
+
+# 6. Space de Redes Sociales
+[[on-window-detected]]
+if.app-name-regex-substring = 'Telegram|WhatsApp'
+run = 'move-node-to-workspace 6'
+
+# 7. Space de Mail
+[[on-window-detected]]
+if.app-name-regex-substring = 'Spark'
+run = 'move-node-to-workspace 7'
+
+[[on-window-detected]]
+if.app-id = 'org.chromium.Chromium'
+run = 'move-node-to-workspace 0'

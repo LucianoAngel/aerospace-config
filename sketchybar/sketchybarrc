@@ -8,21 +8,20 @@ ITEM_DIR="$CONFIG_DIR/items"
 PLUGIN_DIR="$CONFIG_DIR/plugins" 
 
 FONT="SF Pro" 
-PADDINGS=3 
+PADDINGS=2
 
 launchctl unload -F /System/Library/LaunchAgents/com.apple.OSDUIHelper.plist > /dev/null 2>&1 &
 
 bar=(
-  corner_radius=12
-  height=33
-  color=$BAR_COLOR
-  border_width=2
-  border_color=$BAR_BORDER_COLOR
+  height=34             # Reducimos un poco la altura para que luzca más refinada y nativa
+  color=transparent      # Fondo negro con un 40% de opacidad (el formato es 0xAARRGGBB)
+  blur_radius=30        # Magia: Este es el efecto de cristal desenfocado de macOS
+  border_width=0        
   shadow=off
   position=top
   sticky=on
-  y_offset=0
-  margin=6
+  y_offset=0            # Pegada completamente al techo de la pantalla
+  margin=0              # Estirada de extremo a extremo
   topmost=window
 )
 
@@ -54,12 +53,12 @@ sketchybar --bar "${bar[@]}" --default "${defaults[@]}"
 # --- EVENTO DE AEROSPACE ---
 sketchybar --add event aerospace_workspace_change
 
-# --- Left ---
 source "$ITEM_DIR/spaces.sh"
+source "$ITEM_DIR/front_app.sh"  # <--- Colócalo aquí
 
 # --- Right ---
-source "$ITEM_DIR/front_app.sh"
 source "$ITEM_DIR/calendar.sh"
+
 
 sketchybar --add alias "TextInputMenuAgent,Item-0" right \
            --set "TextInputMenuAgent,Item-0" padding_left=0 padding_right=10 label.width=0 update_freq=1
@@ -73,9 +72,14 @@ status_bracket=(
   background.border_color=$BACKGROUND_2
 )
 
-# Eliminado github.bell para evitar errores de scripts faltantes
-sketchybar --add bracket status "TextInputMenuAgent,Item-0" wifi battery volume_icon \
+# Añadimos 'clock' y 'date' al final de esta línea:
+sketchybar --add bracket status "TextInputMenuAgent,Item-0" wifi battery volume_icon clock date \
            --set status "${status_bracket[@]}"
+
+source "$ITEM_DIR/spotify.sh"
+
+source "$ITEM_DIR/mail.sh"
+source "$ITEM_DIR/reminders.sh" right
 
 sketchybar --update
 echo "sketchybar configuration loaded.."

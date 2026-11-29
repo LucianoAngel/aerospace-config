@@ -1,33 +1,76 @@
 #!/bin/bash
 
-source "$CONFIG_DIR/icons.sh"
 source "$CONFIG_DIR/colors.sh"
+TMP="/tmp/drawing_state.txt"
 
-BATTERY_INFO="$(pmset -g batt)"
-PERCENTAGE=$(echo "$BATTERY_INFO" | grep -Eo "\d+%" | cut -d% -f1)
-CHARGING=$(echo "$BATTERY_INFO" | grep 'AC Power')
+render_item() {
+  PERCENTAGE=$(pmset -g batt | grep -Eo "\d+%" | cut -d% -f1)
+  CHARGING=$(pmset -g batt | grep 'AC Power')
+  COLOR=$ICON_COLOR
+  local DRAWING=$(get_label_state)
 
-if [ $PERCENTAGE = "" ]; then
-  exit 0
-fi
+  if [ $PERCENTAGE = "" ]; then
+    exit 0
+  fi
 
-DRAWING=on
-COLOR=$WHITE
-case ${PERCENTAGE} in
-  9[0-9]|100) ICON=$BATTERY_100; DRAWING=off
+  case ${PERCENTAGE} in
+  9[0-9] | 100)
+    ICON="􀛨"
+    ;;
+  [6-8][0-9])
+    ICON="􀺸"
+    ;;
+  [3-5][0-9])
+    ICON="􀺶"
+    ;;
+  [1-2][0-9])
+    ICON="􀛩"
+    COLOR=$(getcolor yellow)
+    DRAWING="on"
+    ;;
+  *)
+    ICON="􀛪"
+    COLOR=$(getcolor red)
+    DRAWING="on"
+    ;;
+  esac
+
+  if [[ $CHARGING != "" ]]; then
+    ICON="􀢋"
+    COLOR=$(getcolor green)
+  fi
+
+  sketchybar --set $NAME icon=$ICON icon.color=$COLOR label=$PERCENTAGE% label.color=$LABEL_COLOR label.drawing=$DRAWING
+}
+
+save_label_state() {
+  echo "$(sketchybar --query $NAME | jq -r '.label.drawing')" > "$TMP"
+}
+
+get_label_state() {
+  if [ -e "$TMP" ]; then
+    cat "$TMP"
+  else
+    echo "off" > "$TMP"
+  fi
+}
+
+label_toggle() {
+  if [[ $(get_label_state) == "on" ]]; then
+    DRAWING="off"
+  else
+    DRAWING="on"
+  fi
+  
+  sketchybar --set $NAME label.drawing=$DRAWING
+  save_label_state
+}
+
+case "$SENDER" in
+"mouse.clicked")
+  label_toggle
   ;;
-  [6-8][0-9]) ICON=$BATTERY_75; DRAWING=off
+"routine" | "forced" | "power_source_change")
+  render_item
   ;;
-  [3-5][0-9]) ICON=$BATTERY_50
-  ;;
-  [1-2][0-9]) ICON=$BATTERY_25; COLOR=$ORANGE
-  ;;
-  *) ICON=$BATTERY_0; COLOR=$RED
 esac
-
-if [[ $CHARGING != "" ]]; then
-  ICON=$BATTERY_CHARGING
-  DRAWING=off
-fi
-DRAWING=on
-sketchybar --set $NAME drawing=$DRAWING icon="$ICON" icon.color=$COLOR

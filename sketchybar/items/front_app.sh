@@ -8,6 +8,7 @@ front_app=(
   click_script="open -a 'Mission Control'"
 )
 
-sketchybar --add item front_app left         \
+sketchybar --add item front_app left \
+           --set front_app padding_left=6 \
            --set front_app "${front_app[@]}" \
            --subscribe front_app front_app_switched
